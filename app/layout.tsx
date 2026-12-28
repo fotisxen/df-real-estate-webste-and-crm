@@ -39,6 +39,40 @@ export const metadata: Metadata = {
     locale: "el_GR",
   },
   manifest: "/manifest.json",
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true },
+};
+
+// Organisation-level structured data. Individual listings and articles carry
+// their own JSON-LD in app/properties/[slug] and app/blog/[slug]; this ties
+// them all to one agency entity so Google treats the site as a single brand.
+const orgJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: "DF Real Estate",
+      inLanguage: ["el", "en"],
+      publisher: { "@id": `${SITE_URL}/#agency` },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/properties?q={search_term_string}` },
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@type": "RealEstateAgent",
+      "@id": `${SITE_URL}/#agency`,
+      name: "DF Real Estate",
+      url: SITE_URL,
+      email: "info@df-real-estate.com",
+      description:
+        "Κατοικίες, γραφεία και επαγγελματικοί χώροι προς πώληση και ενοικίαση.",
+      address: { "@type": "PostalAddress", addressCountry: "GR" },
+    },
+  ],
 };
 
 export const viewport: Viewport = {
@@ -53,6 +87,10 @@ export default function RootLayout({
   return (
     <html lang="el" className={`${fraunces.variable} ${inter.variable} ${mono.variable}`}>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+        />
         <LanguageProvider>
           <Nav />
           <main>{children}</main>
